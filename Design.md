@@ -12,7 +12,9 @@ Support of the queue is necessary, for scalability, because allows to process re
 - have an API which accepts multiple products to be persisted a time
 - internal implementation of the Bulk API should guarantee that the products which are coming into Bulk API are persisted without deadlocks.
 - an implementation might do performance optimization of the Bulk API persistence but moreover, it should be backward compatible with current customizations around persistence operations.
-- It should be possible to execute multiple Bulk API requests in parallel
+- It should be possible for the client to send multiple Bulk API requests in parallel
+- It should be possible for Magento to process multiple Bulk API workers in parallel 
+- Allow for support of other entities in the future 
 
 ### Design
 
@@ -61,7 +63,8 @@ Will be built on top of Bulk API and will map bulk api messages to the queues an
 
 ### Import/Export on Top of Bulk API
 
-Additionally, the Bulk API can serve
+Additionally, the Bulk API can be used to serve the Import / Export functionality. 
+
 Pros:
 - solve the whole bunch of inconsistencies between import/export and current APIS
 Cons:
