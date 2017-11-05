@@ -25,19 +25,37 @@ namespace Magento\Catalog\Api\Data;
 interface ProductBulk
 {
     /**
-     * @return \Magento\Catalog\Api\Data\Product[]
+     * @return \Magento\Catalog\Api\Data\ProductBulkItem[]
      */
-    public function getProducts();
+    public function getProductBulkItems();
 
     /**
+     * Can be pre-allocated by client.
      * @return String UUID of bulk
      */
     public function getBulkId();
 
     /**
-     * @return String UUID of bulk group to link bulk messages to bigger operation
+     * UUID of bulk group to link bulk messages to bigger operation
+     * Can be pre-allocated by client.
+     * @return String 
      */
     public function getGroupId();
+}
+
+namespace Magento\Catalog\Api\Data;
+interface ProductBulkItem
+{
+    /**
+     * @return \Magento\Catalog\Api\Data\Product
+     */
+    public function getProduct();
+
+    /**
+     * @return String UUID of item. 
+     * Can be pre-allocated by client
+     */
+    public function getBulkItemId();
 }
 
 namespace Magento\Catalog\Api;
