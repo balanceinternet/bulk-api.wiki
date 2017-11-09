@@ -20,6 +20,8 @@ Support of the queue is necessary, for scalability, because allows to process re
 
 Interfaces will consist of the List of entities persist with some metadata information. Metadata can contain things like the id of the global operation or id of an individual batch of entities.
 
+Clients may supply UUID for bulk items, bulk or bulk group IDs to assist with later interrogation of errors or operation / item status. This allows a client to bulk-generate its request bodies, and then assign identifiers, persist and monitor these in an efficient manner. If a client does not specify an identifier (such as may be the case where contracts are used within Magento), these will be allocated by Magento. 
+
 ```
 namespace Magento\Catalog\Api\Data;
 interface ProductBulk
