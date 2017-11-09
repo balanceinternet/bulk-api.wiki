@@ -3,8 +3,7 @@
 ## 1. Introduce Separate Bulk API Endpoints
 
 There were multiple proposals to introduce Queue for the Product import, both from Balance Internet and ComWrap. The purpose of the queue might be completely opposite:
-- parallelize products save operation, when multiple workers will be reading products from the queue. The problem with such approach
-- guarantee only one product save a time
+- parallelize products save operation, when multiple workers will be reading products from the queue. The problem with such approach guarantee only one product save a time
 
 Support of the queue is necessary, for scalability, because allows to process requests asynchronously and allows to regulate a number of the workers which processing the product. However, having Magento support for the Message Queue working on top of the service contracts, the support of the queue is a secondary task relating to the Bulk API endpoint.
 
@@ -106,5 +105,27 @@ Should new bulk events be required to achieve required performance, those consid
 
 * Reduce the overall processing time of the bulk API worker(s)
 * Allow an accurate operation status to be reported at the time that the bulk API worker has completed processing a message (when compared to non-blocking event execution)
-* Reduce the amount of time that the worker thread needs to sustain a database transaction (where events dispatch during existing `save` implementations), thereby reducing the opportunity for database deadlocks  
- 
+* Reduce the amount of time that the worker thread needs to sustain a database transaction (where events dispatch during existing `save` implementations), thereby reducing the opportunity for database deadlocks
+
+Additionally, should new bulk API events be added these should include (and be documented towards a preference for) events which do not block the processing and persistence of the initial request to reduce the amount of time that a database transaction must be maintained. 
+
+**Examples of "blocking" events:**
+
+- `bulk_update_products_before`
+- `bulk_update_products_prepare_before`
+
+The results of these may affect the eventual status of the bulk / bulk item operation which is reported by the API. 
+
+**Examples of "non-blocking" events:**
+
+- `bulk_update_products_after`
+
+The results of these are outside of the concern for the bulk API client, so the operation status can be reported to the bulk API client prior to their execution. 
+
+## 7. Persistence Layer
+
+The bulk API should use service contracts and thereby maintain support for existing customisations (events, plugins etc) made to entity resource models wherever possible. 
+
+Currently, deadlocks created during simultaneous insert (and to a lesser degree, update) operations occur as a result of many concurrent database connections each saving a different (single) product per HTTP request. 
+
+Persisting multiple entities via a single database transaction (and therefore connection) in the form of a Bulk API persistence worker may provide sufficient throughput while maintaining compatibility with existing customisations made to resource models when compared to a separate performance-oriented implementation of the persistence layer. This would not necessarily prevent multiple workers from pre-processing or preparing data / deltas for eventual insert via a single worker where data preparation proves to be an intensive operation.
