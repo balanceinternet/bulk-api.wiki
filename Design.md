@@ -15,6 +15,7 @@ Support of the queue is necessary, for scalability, because allows to process re
 - It must be possible for the client to send multiple Bulk API requests in parallel
 - It should be possible for Magento to process multiple Bulk API workers in parallel 
 - Allow for support of other entities in the future 
+- HTTP requests must complete quickly. Processing of bulk data is performed asynchronously.  
 
 ### Design
 
