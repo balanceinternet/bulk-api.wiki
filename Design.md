@@ -67,20 +67,20 @@ interface ProductBulk
 
 Bulk API endpoints should be introduced separately for every entity which is persisted in bulk.
 
-### 2. Incremental Import
+## 2. Incremental Import
 
 Support for incremental import should address the problem of the third-party systems which persists multiple entities without checking did they really change. Every entity which is persisted should have hash generated for the data. When persistence operation starts, it will load the entity from the database and calculate the hash on key data which is imported. In case if the hash is not changed, an entity should be skipped from the persistence.
 
-### 3. Partial Updates
+## 3. Partial Updates
 
 Additionally, instead of sending the whole entity if only one field changed, Bulk API can support partial update to the entity. In this case 
 
 
-### 4. Bulk API Queue
+## 4. Bulk API Queue
 
 Will be built on top of Bulk API and will map bulk api messages to the queues and consumers. Optionally can introduce interfaces to track butches of entities and data synchronization process
 
-### 5. Import/Export on Top of Bulk API
+## 5. Import/Export on Top of Bulk API
 
 Additionally, the Bulk API can be used to serve the Import / Export functionality. 
 
@@ -89,7 +89,7 @@ Pros:
 Cons:
 - Bulk API performance might be worse in comparison to importing export
 
-### 6. Events
+## 6. Events
 
 The bulk API should support existing model events to the extent that performance is not impacted. 
 
