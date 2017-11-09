@@ -11,8 +11,8 @@ Support of the queue is necessary, for scalability, because allows to process re
 ### Bulk API should solve following problems:
 - have an API which accepts multiple products to be persisted a time
 - internal implementation of the Bulk API should guarantee that the products which are coming into Bulk API are persisted without deadlocks.
-- an implementation might do performance optimization of the Bulk API persistence but moreover, it should be backward compatible with current customizations around persistence operations.
-- It should be possible for the client to send multiple Bulk API requests in parallel
+- an implementation may do performance optimization of the Bulk API persistence but moreover, it should be backward compatible with current customizations around persistence operations.
+- It must be possible for the client to send multiple Bulk API requests in parallel
 - It should be possible for Magento to process multiple Bulk API workers in parallel 
 - Allow for support of other entities in the future 
 
@@ -75,11 +75,12 @@ Support for incremental import should address the problem of the third-party sys
 
 Additionally, instead of sending the whole entity if only one field changed, Bulk API can support partial update to the entity. In this case 
 
-### Bulk API Queue
+
+### 4. Bulk API Queue
 
 Will be built on top of Bulk API and will map bulk api messages to the queues and consumers. Optionally can introduce interfaces to track butches of entities and data synchronization process
 
-### Import/Export on Top of Bulk API
+### 5. Import/Export on Top of Bulk API
 
 Additionally, the Bulk API can be used to serve the Import / Export functionality. 
 
@@ -87,3 +88,17 @@ Pros:
 - solve the whole bunch of inconsistencies between import/export and current APIS
 Cons:
 - Bulk API performance might be worse in comparison to importing export
+
+### 6. Events
+
+The bulk API should support existing model events to the extent that performance is not impacted. 
+
+Third-party extensions commonly perform HTTP requests, or other long-running synchronous operations based on dispatch of events such as product save. Many hundreds or thousands of these events executing during the creation or update of individual entities has the potential to reduce performance of the bulk API. 
+
+Introduction of specific bulk update events may be required to ensure that initial database transaction time is reduced, while still allowing third party modules to be notified of changes to model data. 
+
+Should new bulk events be required to achieve required performance, these may be designed to allow for parallel execution in one or more workers. Parallel processing of bulk API events will:
+
+* Improve overall the processing time of the bulk API worker
+* Allow an accurate operation status to be reported at the time that the bulk API worker has completed processing a message
+* Reduce the amount of time that the worker thread needs to sustain a database transaction (where events dispatch during existing `save` implementations), thereby reducing the opportunity for database deadlocks 
