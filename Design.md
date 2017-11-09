@@ -78,8 +78,7 @@ Support for incremental import should address the problem of the third-party sys
 
 ## 3. Partial Updates
 
-Additionally, instead of sending the whole entity if only one field changed, Bulk API can support partial update to the entity. In this case 
-
+Additionally, instead of sending the whole entity if only one field changed, Bulk API can support partial update to the entity. 
 
 ## 4. Bulk API Queue
 
@@ -91,19 +90,21 @@ Additionally, the Bulk API can be used to serve the Import / Export functionalit
 
 Pros:
 - solve the whole bunch of inconsistencies between import/export and current APIS
+
 Cons:
 - Bulk API performance might be worse in comparison to importing export
 
 ## 6. Events
 
-The bulk API should support existing model events to the extent that performance is not impacted. 
+The bulk API should ideally support existing model events to the extent that performance is not adversely impacted. 
 
-Third-party extensions commonly perform HTTP requests, or other long-running synchronous operations based on dispatch of events such as product save. Many hundreds or thousands of these events executing during the creation or update of individual entities has the potential to reduce performance of the bulk API. 
+Third-party extensions commonly perform HTTP requests, or other long-running synchronous operations based on dispatch of events such as product save. Many hundreds or thousands of these events executing during the creation or update of individual entities has the potential to reduce performance of the bulk API. In some cases, these have been implemented in a manner that will require their execution to occur within a certain context or execute some logic (such as validation) prior to an entity being persisted. 
 
-Introduction of specific bulk update events may be required to ensure that initial database transaction time is reduced, while still allowing third party modules to be notified of changes to model data. 
+Currently, the Import / Export module and mass update actions within Magento Admin do not trigger model events, so the addition of a specific set of bulk-API related events may be considered a suitable resolution to support high-throughput, while still allowing third party modules to be notified of changes to model data.
 
-Should new bulk events be required to achieve required performance, these may be designed to allow for parallel execution in one or more workers. Parallel processing of bulk API events will:
+Should new bulk events be required to achieve required performance, those considered 'blocking' may be designed to allow for parallel execution in one or more workers. Parallel processing of bulk API events will:
 
-* Improve overall the processing time of the bulk API worker
-* Allow an accurate operation status to be reported at the time that the bulk API worker has completed processing a message
-* Reduce the amount of time that the worker thread needs to sustain a database transaction (where events dispatch during existing `save` implementations), thereby reducing the opportunity for database deadlocks 
+* Reduce the overall processing time of the bulk API worker(s)
+* Allow an accurate operation status to be reported at the time that the bulk API worker has completed processing a message (when compared to non-blocking event execution)
+* Reduce the amount of time that the worker thread needs to sustain a database transaction (where events dispatch during existing `save` implementations), thereby reducing the opportunity for database deadlocks  
+ 
